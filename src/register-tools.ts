@@ -8,12 +8,13 @@ import {
   readFaqEntry
 } from "./faq-resources.js";
 import { draftReplyTool, searchFaqTool } from "./tool-handlers.js";
+import { MCP_STATUS } from "./status.js";
 
 export function registerTools(server: McpServer): void {
   server.registerTool(
     "search_faq",
     {
-      description: "Search the fictional shop FAQ using deterministic text relevance.",
+      description: `Search the fictional shop FAQ. Status is ${MCP_STATUS.MATCHES_FOUND} when results are relevant and ${MCP_STATUS.NO_MATCH} otherwise.`,
       inputSchema: searchInputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false }
     },
@@ -23,8 +24,7 @@ export function registerTools(server: McpServer): void {
   server.registerTool(
     "draft_reply",
     {
-      description:
-        "Create a draft from matched FAQ answers only. It never sends messages.",
+      description: `Create a draft from matched FAQ answers only. Status ${MCP_STATUS.DRAFT_READY} still requires human approval; otherwise it returns ${MCP_STATUS.NEEDS_HUMAN}. It never sends messages.`,
       inputSchema: draftInputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false }
     },

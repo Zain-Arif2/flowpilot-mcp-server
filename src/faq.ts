@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { MCP_STATUS } from "./status.js";
 
 export interface FaqEntry {
   id: string;
@@ -160,6 +161,7 @@ function scoreDocument(queryTerms: string[], terms: string[]): number {
 export function searchFaq(query: string, limit = 3): {
   matches: FaqMatch[];
   no_match: boolean;
+  status: typeof MCP_STATUS.MATCHES_FOUND | typeof MCP_STATUS.NO_MATCH;
 } {
   const queryTerms = tokenize(query);
   const matches = documents
@@ -176,12 +178,14 @@ export function searchFaq(query: string, limit = 3): {
     .sort((left, right) => right.score - left.score || left.id.localeCompare(right.id))
     .slice(0, limit);
 
+  const no_match = !matches.some(
+    (match) =>
+      match.score >= MATCH_THRESHOLD &&
+      hasFaqKeywordOverlap(query, match.id)
+  );
   return {
     matches,
-    no_match: !matches.some(
-      (match) =>
-        match.score >= MATCH_THRESHOLD &&
-        hasFaqKeywordOverlap(query, match.id)
-    )
+    no_match,
+    status: no_match ? MCP_STATUS.NO_MATCH : MCP_STATUS.MATCHES_FOUND
   };
 }

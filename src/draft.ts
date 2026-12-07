@@ -4,6 +4,7 @@ import {
   normalizeTokens,
   searchFaq
 } from "./faq.js";
+import { MCP_STATUS } from "./status.js";
 
 export const HUMAN_APPROVAL_NOTE =
   "Nothing is sent. A human must review and approve this draft before any use.";
@@ -43,7 +44,7 @@ function containsEscalationTerm(complaint: string): boolean {
 export function draftReply(input: DraftReplyInput) {
   if (containsEscalationTerm(input.complaint)) {
     return {
-      status: "needs_human" as const,
+      status: MCP_STATUS.NEEDS_HUMAN,
       reason: "sensitive topic" as const,
       reply: null,
       evidence_faq_ids: [] as string[],
@@ -61,7 +62,7 @@ export function draftReply(input: DraftReplyInput) {
   const top = rankedEvidence[0];
   if (!top) {
     return {
-      status: "needs_human" as const,
+      status: MCP_STATUS.NEEDS_HUMAN,
       reply: null,
       evidence_faq_ids: [] as string[],
       note: HUMAN_APPROVAL_NOTE
@@ -75,7 +76,7 @@ export function draftReply(input: DraftReplyInput) {
     second.score >= top.score * 0.85
   ) {
     return {
-      status: "needs_human" as const,
+      status: MCP_STATUS.NEEDS_HUMAN,
       reason: "ambiguous topic" as const,
       reply: null,
       evidence_faq_ids: [] as string[],
@@ -94,7 +95,7 @@ export function draftReply(input: DraftReplyInput) {
   const answerText = evidence.map((match) => match.answer).join("\n\n");
 
   return {
-    status: "DRAFT_NEEDS_HUMAN_APPROVAL" as const,
+    status: MCP_STATUS.DRAFT_READY,
     reply: `${greeting}\n\n${answerText}\n\nKind regards,\nCustomer Support`,
     evidence_faq_ids: evidence.map((match) => match.id),
     note: HUMAN_APPROVAL_NOTE

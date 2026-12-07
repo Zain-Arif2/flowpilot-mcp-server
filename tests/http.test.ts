@@ -5,6 +5,8 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 import health from "../api/health.js";
 import { handleMcpRequest } from "../src/http.js";
+import { MCP_STATUS } from "../src/status.js";
+import { SERVER_VERSION } from "../src/version.js";
 
 function readToolJson<T>(result: {
   content: Array<{ type: string; text?: string }>;
@@ -63,9 +65,11 @@ describe("stateless HTTP MCP endpoint", () => {
       .toBe("delivery-delay");
     expect(readToolJson<{ evidence_faq_ids: string[] }>(draft).evidence_faq_ids)
       .toEqual(["damaged-item"]);
-    expect(readToolJson<{ status: string }>(unrelated).status).toBe("needs_human");
+    expect(readToolJson<{ status: string }>(unrelated).status).toBe(
+      MCP_STATUS.NEEDS_HUMAN
+    );
     expect(readToolJson<{ status: string; reason: string }>(sensitive)).toMatchObject({
-      status: "needs_human",
+      status: MCP_STATUS.NEEDS_HUMAN,
       reason: "sensitive topic"
     });
   });
@@ -73,7 +77,10 @@ describe("stateless HTTP MCP endpoint", () => {
   it("returns the health response for GET and rejects other methods", async () => {
     const response = health.fetch(new Request("http://localhost/health"));
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ status: "ok" });
+    await expect(response.json()).resolves.toEqual({
+      status: "ok",
+      version: SERVER_VERSION
+    });
 
     const methodNotAllowed = health.fetch(
       new Request("http://localhost/health", { method: "POST" })

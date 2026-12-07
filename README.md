@@ -7,8 +7,8 @@ It uses deterministic local text ranking, exposes JSON resources, and has no mes
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `search_faq` | Tool | Search FAQ entries by query; accepts optional `limit` from 1 to 5 (default 3). |
-| `draft_reply` | Tool | Draft a reply from matching FAQ answers, returning evidence FAQ ids and an approval note. |
+| `search_faq` | Tool | Search FAQ entries by query; accepts optional `limit` from 1 to 5 (default 3), with status `matches_found` or `no_match`. |
+| `draft_reply` | Tool | Draft a reply from matching FAQ answers, returning status `draft_ready` or `needs_human`, evidence FAQ ids, and an approval note. |
 | `faq://all` | Resource | The complete FAQ as JSON. |
 | `faq://{id}` | Resource template | One FAQ entry by id; ids are listed and can be completed. |
 
@@ -104,7 +104,7 @@ Example prompt: **“A customer says their parcel is late; search the FAQ and dr
 
 ## Safety
 
-Replies are drafts only. Nothing is sent; a human must review and approve every draft. If the FAQ has no good match, the server returns `needs_human` without inventing an answer.
+Replies are drafts only. Nothing is sent; a human must review and approve every `draft_ready` result. If the FAQ has no good match, `search_faq` returns `no_match` and `draft_reply` returns `needs_human` without inventing an answer. Keyword escalation is a safety net, not a guarantee; every draft still needs human approval.
 
 ## Troubleshooting
 

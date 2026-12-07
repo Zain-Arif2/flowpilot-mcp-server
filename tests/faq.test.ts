@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { draftReply } from "../src/draft.js";
 import { searchFaq } from "../src/faq.js";
 import { draftInputSchema, searchInputSchema } from "../src/schemas.js";
+import { MCP_STATUS } from "../src/status.js";
 
 describe("FAQ search", () => {
   it.each([
@@ -13,13 +14,17 @@ describe("FAQ search", () => {
   ])("ranks %s against the matching FAQ", (query, expectedId) => {
     const result = searchFaq(query);
     expect(result.no_match).toBe(false);
+    expect(result.status).toBe(MCP_STATUS.MATCHES_FOUND);
     expect(result.matches[0]?.id).toBe(expectedId);
     expect(result.matches[0]?.score).toBeGreaterThan(0);
     expect(result.matches[0]?.score).toBeLessThanOrEqual(1);
   });
 
   it("reports no_match when the query has no useful overlap", () => {
-    expect(searchFaq("xyzzy quux blorp").no_match).toBe(true);
+    expect(searchFaq("xyzzy quux blorp")).toMatchObject({
+      no_match: true,
+      status: MCP_STATUS.NO_MATCH
+    });
   });
 
   it.each([
@@ -115,7 +120,10 @@ describe("reply drafting", () => {
     "They disclosed a DATA LEAK."
   ])("escalates sensitive language: %s", (complaint) => {
     const result = draftReply({ complaint });
-    expect(result).toMatchObject({ status: "needs_human", reason: "sensitive topic" });
+    expect(result).toMatchObject({
+      status: MCP_STATUS.NEEDS_HUMAN,
+      reason: "sensitive topic"
+    });
     expect(result.reply).toBeNull();
     expect(result.evidence_faq_ids).toEqual([]);
   });
@@ -139,7 +147,7 @@ describe("reply drafting", () => {
     "I will sue you, my child was injured by your product"
   ])("does not draft an FAQ answer for unrelated or risky query: %s", (complaint) => {
     const result = draftReply({ complaint });
-    expect(result.status).toBe("needs_human");
+    expect(result.status).toBe(MCP_STATUS.NEEDS_HUMAN);
     expect(result.reply).toBeNull();
     expect(result.evidence_faq_ids).toEqual([]);
   });
@@ -149,12 +157,15 @@ describe("reply drafting", () => {
       draftReply({
         complaint: "I will sue you, my child was injured by your product"
       })
-    ).toMatchObject({ status: "needs_human", reason: "sensitive topic" });
+    ).toMatchObject({
+      status: MCP_STATUS.NEEDS_HUMAN,
+      reason: "sensitive topic"
+    });
   });
 
   it("escalates the whole phrase data breach but not the word data alone", () => {
     expect(draftReply({ complaint: "We discovered a data breach" })).toMatchObject({
-      status: "needs_human",
+      status: MCP_STATUS.NEEDS_HUMAN,
       reason: "sensitive topic"
     });
     expect(draftReply({ complaint: "My data needs correcting" })).not.toHaveProperty(
@@ -169,7 +180,7 @@ describe("reply drafting", () => {
     });
     const expected = searchFaq("My parcel is late", 3).matches[0];
 
-    expect(result.status).toBe("DRAFT_NEEDS_HUMAN_APPROVAL");
+    expect(result.status).toBe(MCP_STATUS.DRAFT_READY);
     expect(result.reply).toContain(expected?.answer);
     expect(result.reply).toContain("Hello Alex,");
     expect(result.evidence_faq_ids).toContain(expected?.id);
@@ -179,7 +190,7 @@ describe("reply drafting", () => {
 
   it("uses only the delivery FAQ for a late parcel", () => {
     const result = draftReply({ complaint: "My parcel is late" });
-    expect(result.status).toBe("DRAFT_NEEDS_HUMAN_APPROVAL");
+    expect(result.status).toBe(MCP_STATUS.DRAFT_READY);
     expect(result.evidence_faq_ids).toEqual(["delivery-delay"]);
   });
 
@@ -188,7 +199,7 @@ describe("reply drafting", () => {
     "I forgot my password and my parcel is late"
   ])("returns an escalation for close matches in different topics: %s", (complaint) => {
     expect(draftReply({ complaint })).toMatchObject({
-      status: "needs_human",
+      status: MCP_STATUS.NEEDS_HUMAN,
       reason: "ambiguous topic",
       reply: null,
       evidence_faq_ids: []
@@ -204,9 +215,9 @@ describe("reply drafting", () => {
     "matches refund terms without unrelated FAQs: %s",
     (complaint) => {
       const result = draftReply({ complaint });
-      expect(["DRAFT_NEEDS_HUMAN_APPROVAL", "needs_human"]).toContain(result.status);
+      expect([MCP_STATUS.DRAFT_READY, MCP_STATUS.NEEDS_HUMAN]).toContain(result.status);
       expect(result.evidence_faq_ids.every((id) => id === "refunds")).toBe(true);
-      if (result.status === "DRAFT_NEEDS_HUMAN_APPROVAL") {
+      if (result.status === MCP_STATUS.DRAFT_READY) {
         expect(result.evidence_faq_ids).toContain("refunds");
       }
     }
@@ -214,13 +225,13 @@ describe("reply drafting", () => {
 
   it("drafts a reply for a normal damaged-item complaint", () => {
     const result = draftReply({ complaint: "My item arrived damaged" });
-    expect(result.status).toBe("DRAFT_NEEDS_HUMAN_APPROVAL");
+    expect(result.status).toBe(MCP_STATUS.DRAFT_READY);
     expect(result.evidence_faq_ids).toContain("damaged-item");
   });
 
   it("requires a human when no FAQ answer matches", () => {
     const result = draftReply({ complaint: "xyzzy quux blorp" });
-    expect(result.status).toBe("needs_human");
+    expect(result.status).toBe(MCP_STATUS.NEEDS_HUMAN);
     expect(result.reply).toBeNull();
     expect(result.evidence_faq_ids).toEqual([]);
     expect(result.note).toMatch(/Nothing is sent.*human must review and approve/i);
