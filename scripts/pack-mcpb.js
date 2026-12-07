@@ -1,4 +1,10 @@
-import { cpSync, mkdtempSync, rmSync, copyFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdtempSync,
+  rmSync,
+  copyFileSync,
+  readFileSync
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +14,15 @@ const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const stagingDirectory = mkdtempSync(join(tmpdir(), "flowpilot-mcpb-"));
 const bundlePath = join(projectRoot, "flowpilot-mcp-server.mcpb");
 const stagedBundlePath = join(stagingDirectory, "flowpilot-mcp-server.mcpb");
+const verificationDirectory = join(stagingDirectory, "verified");
+const packageMetadata = JSON.parse(
+  readFileSync(join(projectRoot, "package.json"), "utf8")
+);
+const manifest = JSON.parse(readFileSync(join(projectRoot, "manifest.json"), "utf8"));
+
+if (manifest.version !== packageMetadata.version) {
+  throw new Error("manifest.json version must match package.json version.");
+}
 
 function run(command, args, cwd) {
   const isWindows = process.platform === "win32";
@@ -33,13 +48,29 @@ try {
   }
 
   const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
-  const npxCommand = process.platform === "win32" ? "npx.cmd" : "npx";
   run(npmCommand, ["ci", "--omit=dev"], stagingDirectory);
   run(
-    npxCommand,
-    ["--yes", "@anthropic-ai/mcpb", "pack", ".", "flowpilot-mcp-server.mcpb"],
-    stagingDirectory
+    npmCommand,
+    ["exec", "--", "mcpb", "pack", stagingDirectory, stagedBundlePath],
+    projectRoot
   );
+  run(
+    npmCommand,
+    ["exec", "--", "mcpb", "unpack", stagedBundlePath, verificationDirectory],
+    projectRoot
+  );
+  const bundledManifest = JSON.parse(
+    readFileSync(join(verificationDirectory, "manifest.json"), "utf8")
+  );
+  const bundledPackage = JSON.parse(
+    readFileSync(join(verificationDirectory, "package.json"), "utf8")
+  );
+  if (
+    bundledManifest.version !== packageMetadata.version ||
+    bundledPackage.version !== packageMetadata.version
+  ) {
+    throw new Error("MCPB bundle versions must match package.json version.");
+  }
   copyFileSync(stagedBundlePath, bundlePath);
 } finally {
   rmSync(stagingDirectory, { recursive: true, force: true });

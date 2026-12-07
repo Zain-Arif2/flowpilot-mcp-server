@@ -8,7 +8,10 @@ import { handleMcpRequest } from "../src/http.js";
 
 const packageMetadata = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8")
-) as { version: string };
+) as {
+  version: string;
+  devDependencies: Record<string, string>;
+};
 const manifest = JSON.parse(
   readFileSync(new URL("../manifest.json", import.meta.url), "utf8")
 ) as { version: string };
@@ -44,6 +47,9 @@ describe("server version consistency", () => {
     const healthResponse = health.fetch(new Request("http://localhost/health"));
     const healthBody = (await healthResponse.json()) as { version?: string };
     expect(manifest.version).toBe(packageMetadata.version);
+    expect(packageMetadata.devDependencies["@anthropic-ai/mcpb"]).toMatch(
+      /^\d+\.\d+\.\d+$/
+    );
     expect(stdioClient.getServerVersion()?.version).toBe(packageMetadata.version);
     expect(httpClient.getServerVersion()?.version).toBe(packageMetadata.version);
     expect(healthBody.version).toBe(packageMetadata.version);
