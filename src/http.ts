@@ -1,5 +1,5 @@
 import { createMcpHandler } from "mcp-handler";
-import { registerRemoteFeatures } from "./remote-server.js";
+import { registerTools } from "./register-tools.js";
 
 const MAX_REQUEST_BYTES = 64 * 1024;
 const RATE_LIMIT = 60;
@@ -12,7 +12,7 @@ const INSPECTOR_ORIGINS = new Set([
 
 const requestCounts = new Map<string, { startedAt: number; count: number }>();
 const mcpHandler = createMcpHandler(
-  (server) => registerRemoteFeatures(server),
+  (server) => registerTools(server),
   {
     serverInfo: { name: "flowpilot-mcp-server", version: "1.0.1" },
     maxSubscriptions: 0,

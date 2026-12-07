@@ -8,7 +8,6 @@ export const searchInputSchema = z.object({
     .max(500, "query must be 500 characters or fewer"),
   limit: z.number().int().min(1).max(5, "less than or equal to 5").default(3)
 });
-
 export const draftInputSchema = z.object({
   complaint: z
     .string()
@@ -29,13 +28,3 @@ export const draftInputSchema = z.object({
     })
     .optional()
 });
-
-export const searchToolSchema = {
-  query: z.string(),
-  limit: z.number().optional()
-};
-
-export const draftToolSchema = {
-  complaint: z.string(),
-  customer_name: z.string().optional()
-};

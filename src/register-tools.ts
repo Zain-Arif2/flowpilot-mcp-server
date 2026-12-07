@@ -9,7 +9,7 @@ import {
 } from "./faq-resources.js";
 import { draftReplyTool, searchFaqTool } from "./tool-handlers.js";
 
-export function registerRemoteFeatures(server: McpServer): void {
+export function registerTools(server: McpServer): void {
   server.registerTool(
     "search_faq",
     {
@@ -23,7 +23,8 @@ export function registerRemoteFeatures(server: McpServer): void {
   server.registerTool(
     "draft_reply",
     {
-      description: "Create a draft from matched FAQ answers only. It never sends messages.",
+      description:
+        "Create a draft from matched FAQ answers only. It never sends messages.",
       inputSchema: draftInputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false }
     },
