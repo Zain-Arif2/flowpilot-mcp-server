@@ -1,3 +1,5 @@
+import { SERVER_VERSION } from "../src/version.js";
+
 export default {
   fetch(request: Request): Response {
     if (request.method !== "GET") {
@@ -7,7 +9,7 @@ export default {
       });
     }
     return Response.json(
-      { status: "ok" },
+      { status: "ok", version: SERVER_VERSION },
       { headers: { "Cache-Control": "no-store" } }
     );
   }

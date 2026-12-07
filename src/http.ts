@@ -1,5 +1,6 @@
 import { createMcpHandler } from "mcp-handler";
 import { registerTools } from "./register-tools.js";
+import { SERVER_VERSION } from "./version.js";
 
 const MAX_REQUEST_BYTES = 64 * 1024;
 const RATE_LIMIT = 60;
@@ -14,7 +15,7 @@ const requestCounts = new Map<string, { startedAt: number; count: number }>();
 const mcpHandler = createMcpHandler(
   (server) => registerTools(server),
   {
-    serverInfo: { name: "flowpilot-mcp-server", version: "1.0.1" },
+    serverInfo: { name: "flowpilot-mcp-server", version: SERVER_VERSION },
     maxSubscriptions: 0,
     verboseLogs: false
   }

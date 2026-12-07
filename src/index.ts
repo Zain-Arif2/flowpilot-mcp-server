@@ -3,11 +3,12 @@ import { pathToFileURL } from "node:url";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { registerTools } from "./register-tools.js";
+import { SERVER_VERSION } from "./version.js";
 
 export function createServer(): McpServer {
   const server = new McpServer({
     name: "flowpilot-mcp-server",
-    version: "1.0.1"
+    version: SERVER_VERSION
   });
   registerTools(server);
   return server;
