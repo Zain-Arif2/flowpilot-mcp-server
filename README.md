@@ -64,11 +64,11 @@ Build the extension package with:
 npm run pack:mcpb
 ```
 
-Double-click `flowpilot-mcp-server.mcpb`, or in Claude Desktop open **Settings -> Extensions -> Install extension** and select the file. Fully quit and restart Claude Desktop after installing.
+For the non-Store installer, double-click `flowpilot-mcp-server.mcpb` or install it through Claude Desktop's Extensions settings. On the MSIX/Microsoft Store build, install the `.mcpb` through **Settings > Desktop app > Extensions > Advanced settings > Install Extension**. Fully quit and restart Claude Desktop after installing.
 
 ### Windows
 
-For a standard installation, edit `%APPDATA%\Claude\claude_desktop_config.json` and add a server entry. MSIX/Microsoft Store installations keep the config at `%LOCALAPPDATA%\Claude-Data\<package-id>\claude_desktop_config.json`. Replace the path below with the absolute path to this project's `dist/index.js`; escape every backslash in JSON:
+For the non-Store installer only, edit `%APPDATA%\Claude\claude_desktop_config.json` and add a server entry. The MSIX/Microsoft Store build ignores `mcpServers` in `claude_desktop_config.json`; use the `.mcpb` installation route above instead. Replace the path below with the absolute path to this project's `dist/index.js`; escape every backslash in JSON:
 
 ```json
 {
@@ -109,7 +109,7 @@ Replies are drafts only. Nothing is sent; a human must review and approve every 
 ## Troubleshooting
 
 - If the server does not show up, confirm Node.js 20+, build with `npm run build`, check the config path and JSON syntax, and fully restart Claude Desktop from the tray.
-- On Windows Store/MSIX installs of Claude Desktop, `mcpServers` config is ignored and `.mcpb` files only open as attachments.
+- On the Windows Store/MSIX build of Claude Desktop, `mcpServers` in `claude_desktop_config.json` is ignored. Install `.mcpb` files using **Settings > Desktop app > Extensions > Advanced settings > Install Extension**.
 - Server startup and error logs are written to standard error. MCP protocol messages alone are written to standard output.
 - Do not add `console.log` or other standard-output logging to the stdio process; it can corrupt the MCP protocol stream.
 - `npm test` includes an in-process MCP client check for tool and resource listing and tool calls.
