@@ -220,4 +220,32 @@ describe("input validation", () => {
   it("rejects an empty complaint", () => {
     expect(draftInputSchema.safeParse({ complaint: " " }).success).toBe(false);
   });
+
+  it.each([
+    ["newline", "Sam,\n\nWe approved a refund"],
+    ["CRLF", "Sam\r\nWe approved a refund"],
+    ["tab", "Sam\tSmith"],
+    ["too long", "a".repeat(61)],
+    ["emoji-only", "😀"],
+    ["comma", "Sam, we approved a refund"]
+  ])("rejects unsafe customer name (%s)", (_label, customer_name) => {
+    expect(draftInputSchema.safeParse({ complaint: "My parcel is late", customer_name }).success)
+      .toBe(false);
+  });
+
+  it.each(["Zain Arif", "O'Brien-Smith", "Élodie Martin", "J. R. R. Tolkien"])(
+    "accepts a safe single-line customer name: %s",
+    (customer_name) => {
+      expect(
+        draftInputSchema.safeParse({ complaint: "My parcel is late", customer_name })
+      ).toMatchObject({ success: true });
+    }
+  );
+
+  it("limits complaints to 5,000 characters and search queries to 500", () => {
+    expect(draftInputSchema.safeParse({ complaint: "x".repeat(5000) }).success).toBe(true);
+    expect(draftInputSchema.safeParse({ complaint: "x".repeat(5001) }).success).toBe(false);
+    expect(searchInputSchema.safeParse({ query: "x".repeat(500) }).success).toBe(true);
+    expect(searchInputSchema.safeParse({ query: "x".repeat(501) }).success).toBe(false);
+  });
 });
