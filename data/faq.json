@@ -1,0 +1,86 @@
+[
+  {
+    "id": "refunds",
+    "question": "How do I request a refund?",
+    "answer": "To request a refund, contact our support team with your order number. Our team will review the request and explain the next steps.",
+    "category": "returns",
+    "keywords": ["refund", "money back", "return", "reimbursement"]
+  },
+  {
+    "id": "delivery-delay",
+    "question": "What should I do if my delivery is late?",
+    "answer": "If your parcel is later than expected, contact our support team with your order number so we can look into the delivery.",
+    "category": "delivery",
+    "keywords": ["late", "delayed", "parcel", "package", "shipping", "delivery"]
+  },
+  {
+    "id": "wrong-item",
+    "question": "What if I received the wrong item?",
+    "answer": "Please contact our support team with your order number and a description of the item you received. We will help with the next steps.",
+    "category": "orders",
+    "keywords": ["incorrect", "wrong product", "wrong item", "exchange"]
+  },
+  {
+    "id": "damaged-item",
+    "question": "What should I do if an item arrived damaged?",
+    "answer": "Contact our support team with your order number and a description of the damage. Our team will review it and advise you on the next steps.",
+    "category": "orders",
+    "keywords": ["broken", "damaged", "defective", "arrived damaged"]
+  },
+  {
+    "id": "cancel-order",
+    "question": "Can I cancel an order?",
+    "answer": "Contact our support team as soon as possible with your order number to ask about cancelling. We will confirm whether cancellation is possible.",
+    "category": "orders",
+    "keywords": ["cancel", "cancellation", "stop order"]
+  },
+  {
+    "id": "payment-failed",
+    "question": "What can I do if my payment failed?",
+    "answer": "Check that your payment details are correct and try again. If the payment still fails, contact your payment provider or our support team.",
+    "category": "payments",
+    "keywords": ["declined", "card", "checkout", "payment error"]
+  },
+  {
+    "id": "discount-code",
+    "question": "How do I use a discount code?",
+    "answer": "Enter your discount code in the discount-code field at checkout before placing your order. If it does not work, check the code for typing errors and contact support.",
+    "category": "payments",
+    "keywords": ["promo", "coupon", "voucher", "discount"]
+  },
+  {
+    "id": "warranty",
+    "question": "Do products come with a warranty?",
+    "answer": "Warranty information depends on the product. Check the product information or contact our support team with the product name for help.",
+    "category": "products",
+    "keywords": ["guarantee", "warranty", "repair", "product coverage"]
+  },
+  {
+    "id": "account-password",
+    "question": "How can I reset my account password?",
+    "answer": "Choose the password reset option on the sign-in page and follow the instructions provided there. If you still cannot access your account, contact support.",
+    "category": "account",
+    "keywords": ["forgot password", "login", "sign in", "account access"]
+  },
+  {
+    "id": "invoice",
+    "question": "Where can I find my invoice?",
+    "answer": "Your invoice is available in your account order details. If you cannot find it, contact our support team with your order number.",
+    "category": "orders",
+    "keywords": ["receipt", "billing", "invoice", "proof of purchase"]
+  },
+  {
+    "id": "store-hours",
+    "question": "What are your store hours?",
+    "answer": "Our online shop is available at any time. Support hours are not listed here; please contact our team to ask about availability.",
+    "category": "store",
+    "keywords": ["opening times", "open", "hours", "when are you open"]
+  },
+  {
+    "id": "contact",
+    "question": "How can I contact the shop?",
+    "answer": "Use the contact form on our website to reach the shop. Include your order number if your question is about an order.",
+    "category": "support",
+    "keywords": ["email", "phone", "contact support"]
+  }
+]

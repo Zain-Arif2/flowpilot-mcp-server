@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "flowpilot": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["dist/index.js"],
+      "tools": ["search_faq", "draft_reply"]
+    }
+  }
+}

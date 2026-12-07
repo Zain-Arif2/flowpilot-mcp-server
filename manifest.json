@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "flowpilot-mcp-server",
+  "version": "1.0.1",
+  "description": "Search a fictional shop FAQ and draft replies from its answers.",
+  "author": {
+    "name": "Zain Arif"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/index.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "search_faq",
+      "description": "Search the fictional shop FAQ by query."
+    },
+    {
+      "name": "draft_reply",
+      "description": "Draft a reply from matching FAQ answers; never sends messages."
+    }
+  ]
+}
