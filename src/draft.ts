@@ -1,4 +1,9 @@
-import { hasFaqKeywordOverlap, MATCH_THRESHOLD, searchFaq } from "./faq.js";
+import {
+  hasFaqKeywordOverlap,
+  MATCH_THRESHOLD,
+  normalizeTokens,
+  searchFaq
+} from "./faq.js";
 
 export const HUMAN_APPROVAL_NOTE =
   "Nothing is sent. A human must review and approve this draft before any use.";
@@ -8,20 +13,35 @@ export interface DraftReplyInput {
   customer_name?: string;
 }
 
-const ESCALATION_TERMS = new Set([
-  "sue", "lawyer", "legal", "court", "police", "injured", "injury", "hospital",
-  "fraud", "scam", "threat", "harassment", "discrimination"
-]);
+const ESCALATION_WORDS = [
+  "sue", "lawyer", "legal", "court", "police", "injure", "hospital", "fraud",
+  "scam", "threat", "harass", "discriminat", "attorney", "solicitor", "hurt",
+  "burn", "hack", "chargeback", "unsafe", "dangerous", "poison", "allergic",
+  "ambulance", "regulator", "ombudsman"
+];
+const ESCALATION_PHRASES = [
+  "dispute a charge",
+  "allergic reaction",
+  "data breach",
+  "data leak"
+].map((phrase) => normalizeTokens(phrase));
+const ESCALATION_TERMS = new Set(
+  ESCALATION_WORDS.flatMap((term) => normalizeTokens(term))
+);
+
+function containsEscalationTerm(complaint: string): boolean {
+  const tokens = normalizeTokens(complaint);
+  if (tokens.some((token) => ESCALATION_TERMS.has(token))) return true;
+
+  return ESCALATION_PHRASES.some((phrase) =>
+    tokens.some((_, index) =>
+      phrase.every((term, offset) => tokens[index + offset] === term)
+    )
+  );
+}
 
 export function draftReply(input: DraftReplyInput) {
-  const complaintTerms = input.complaint.toLowerCase().match(/[a-z0-9]+/g) ?? [];
-  const mentionsDataBreach = complaintTerms.some(
-    (term, index) => term === "data" && complaintTerms[index + 1] === "breach"
-  );
-  if (
-    mentionsDataBreach ||
-    complaintTerms.some((term) => ESCALATION_TERMS.has(term))
-  ) {
+  if (containsEscalationTerm(input.complaint)) {
     return {
       status: "needs_human" as const,
       reason: "sensitive topic" as const,

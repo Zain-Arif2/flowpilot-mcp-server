@@ -17,6 +17,53 @@ const faqPath = fileURLToPath(new URL("../data/faq.json", import.meta.url));
 export const faqs = JSON.parse(readFileSync(faqPath, "utf8")) as FaqEntry[];
 export const MATCH_THRESHOLD = 0.12;
 
+const IRREGULAR_STEMS: Record<string, string> = {
+  sue: "sue",
+  sues: "sue",
+  sued: "sue",
+  suing: "sue",
+  burn: "burn",
+  burns: "burn",
+  burned: "burn",
+  burnt: "burn",
+  burning: "burn",
+  hurt: "hurt",
+  hurts: "hurt",
+  hurting: "hurt",
+  injure: "injure",
+  injures: "injure",
+  injured: "injure",
+  injuring: "injure",
+  injury: "injure",
+  injuries: "injure",
+  lawyer: "lawyer",
+  lawyers: "lawyer",
+  dispute: "dispute",
+  disputes: "dispute",
+  disputed: "dispute",
+  disputing: "dispute",
+  threat: "threat",
+  threats: "threat",
+  threatened: "threat",
+  threatening: "threat",
+  harass: "harass",
+  harasses: "harass",
+  harassed: "harass",
+  harassing: "harass",
+  harassment: "harass",
+  discriminate: "discriminat",
+  discriminates: "discriminat",
+  discriminated: "discriminat",
+  discriminating: "discriminat",
+  discrimination: "discriminat",
+  fraudulent: "fraud",
+  scammer: "scam",
+  scammers: "scam",
+  dangerous: "danger",
+  dangerously: "danger",
+  ombudsmen: "ombudsman"
+};
+
 const STOPWORDS = new Set([
   "a", "about", "after", "all", "am", "an", "and", "are", "as", "at", "be",
   "because", "been", "before", "but", "by", "can", "could", "did", "do", "does",
@@ -29,6 +76,9 @@ const STOPWORDS = new Set([
 ]);
 
 function stem(token: string): string {
+  const irregular = IRREGULAR_STEMS[token];
+  if (irregular) return irregular;
+
   if (token.length > 4 && token.endsWith("ies")) {
     return `${token.slice(0, -3)}y`;
   }
@@ -50,10 +100,12 @@ function stem(token: string): string {
   return token;
 }
 
-const tokenize = (text: string): string[] =>
-  (text.toLowerCase().match(/[a-z0-9]+/g) ?? [])
+export const normalizeTokens = (text: string): string[] =>
+  (text.toLowerCase().replace(/['’]/g, "").match(/[a-z0-9]+/g) ?? [])
     .filter((token) => !STOPWORDS.has(token))
     .map(stem);
+
+const tokenize = normalizeTokens;
 
 const documents = faqs.map((faq) => ({
   faq,

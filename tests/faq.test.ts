@@ -41,6 +41,98 @@ describe("FAQ search", () => {
 
 describe("reply drafting", () => {
   it.each([
+    "I'm suing you because my parcel is late",
+    "My lawyers will contact you about my refund",
+    "I got burned by the kettle, I want a refund",
+    "I will sue you",
+    "She sues the shop",
+    "They sued us",
+    "I am suing them",
+    "My lawyer will call",
+    "Their lawyers called",
+    "This is legal",
+    "The legal claim is serious",
+    "We are going to court",
+    "The courts are involved",
+    "I called the police",
+    "Police officers arrived",
+    "I was injured",
+    "They injure customers",
+    "I have an injury",
+    "There are injuries",
+    "I went to the hospital",
+    "The hospitals were full",
+    "This is fraud",
+    "The fraudulent charge",
+    "This is a scam",
+    "They scammed me",
+    "I am being scammed",
+    "That is a threat",
+    "They threatened me",
+    "They are threatening us",
+    "This is harassment",
+    "They harassed me",
+    "They are harassing customers",
+    "This is discrimination",
+    "They discriminated against me",
+    "They are discriminating",
+    "My attorney is contacting you",
+    "The attorneys called",
+    "My solicitor will write",
+    "The solicitors contacted us",
+    "I am hurt",
+    "She hurts her hand",
+    "They are hurting me",
+    "I burn easily",
+    "The wires burned",
+    "The kettle is burning",
+    "The metal is burnt",
+    "My account was hacked",
+    "They hack accounts",
+    "Someone is hacking my account",
+    "I need a chargeback",
+    "The chargebacks were denied",
+    "I dispute a charge",
+    "We disputed a charge",
+    "I am disputing a charge",
+    "This product is unsafe",
+    "The products are unsafe",
+    "This product is dangerous",
+    "The chemicals are dangerous",
+    "There is poison in it",
+    "The product poisoned me",
+    "I had an allergic reaction",
+    "An allergic reaction occurred",
+    "An ambulance is coming",
+    "The ambulances arrived",
+    "I contacted the regulator",
+    "The regulators were informed",
+    "I contacted the ombudsman",
+    "The ombudsmen replied",
+    "There was a data breach",
+    "We found a data leak",
+    "They discovered a DATA BREACH!",
+    "They disclosed a DATA LEAK."
+  ])("escalates sensitive language: %s", (complaint) => {
+    const result = draftReply({ complaint });
+    expect(result).toMatchObject({ status: "needs_human", reason: "sensitive topic" });
+    expect(result.reply).toBeNull();
+    expect(result.evidence_faq_ids).toEqual([]);
+  });
+
+  it.each([
+    "My parcel is late",
+    "I want a refund",
+    "I was refunded twice",
+    "I forgot my password",
+    "My data needs correcting",
+    "The order arrived safely",
+    "Can you check my delivery status?"
+  ])("does not escalate ordinary questions: %s", (complaint) => {
+    expect(draftReply({ complaint })).not.toHaveProperty("reason", "sensitive topic");
+  });
+
+  it.each([
     "What is the weather today?",
     "Can you help me with my homework?",
     "Do you sell iron rods?",
