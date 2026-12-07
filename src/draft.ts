@@ -52,13 +52,14 @@ export function draftReply(input: DraftReplyInput) {
   }
 
   const result = searchFaq(input.complaint, 3);
-  const evidence = result.matches.filter(
+  const rankedEvidence = result.matches.filter(
     (match) =>
       match.score >= MATCH_THRESHOLD &&
       hasFaqKeywordOverlap(input.complaint, match.id)
   );
 
-  if (evidence.length === 0) {
+  const top = rankedEvidence[0];
+  if (!top) {
     return {
       status: "needs_human" as const,
       reply: null,
@@ -67,6 +68,26 @@ export function draftReply(input: DraftReplyInput) {
     };
   }
 
+  const second = rankedEvidence[1];
+  if (
+    second &&
+    second.category !== top.category &&
+    second.score >= top.score * 0.85
+  ) {
+    return {
+      status: "needs_human" as const,
+      reason: "ambiguous topic" as const,
+      reply: null,
+      evidence_faq_ids: [] as string[],
+      note: HUMAN_APPROVAL_NOTE
+    };
+  }
+
+  const evidence = rankedEvidence.filter(
+    (match, index) =>
+      index === 0 ||
+      (match.category === top.category && match.score >= top.score * 0.85)
+  );
   const greeting = input.customer_name
     ? `Hello ${input.customer_name},`
     : "Hello,";

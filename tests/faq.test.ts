@@ -183,6 +183,23 @@ describe("reply drafting", () => {
     expect(result.evidence_faq_ids).toEqual(["delivery-delay"]);
   });
 
+  it.each([
+    "My password is late",
+    "I forgot my password and my parcel is late"
+  ])("returns an escalation for close matches in different topics: %s", (complaint) => {
+    expect(draftReply({ complaint })).toMatchObject({
+      status: "needs_human",
+      reason: "ambiguous topic",
+      reply: null,
+      evidence_faq_ids: []
+    });
+  });
+
+  it("uses only the top topic match when no other topic is close", () => {
+    expect(draftReply({ complaint: "My parcel is late" }).evidence_faq_ids)
+      .toEqual(["delivery-delay"]);
+  });
+
   it.each(["I want a refund", "I was refunded twice"])(
     "matches refund terms without unrelated FAQs: %s",
     (complaint) => {

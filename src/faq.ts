@@ -9,7 +9,8 @@ export interface FaqEntry {
   keywords: string[];
 }
 
-export interface FaqMatch extends Pick<FaqEntry, "id" | "question" | "answer"> {
+export interface FaqMatch
+  extends Pick<FaqEntry, "id" | "question" | "answer" | "category"> {
   score: number;
 }
 
@@ -168,6 +169,7 @@ export function searchFaq(query: string, limit = 3): {
         id: faq.id,
         question: faq.question,
         answer: faq.answer,
+        category: faq.category,
         score: Number((rawScore / (rawScore + 2.5)).toFixed(4))
       };
     })
